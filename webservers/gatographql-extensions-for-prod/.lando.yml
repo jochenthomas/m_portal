@@ -1,0 +1,31 @@
+name: gatographql-extensions-for-prod
+recipe: wordpress
+config:
+  webroot: wordpress
+  php: '7.4'
+  ssl: true
+proxy:
+  mailhog:
+    - mail.gatographql-extensions-for-prod.lndo.site
+services:
+  mailhog:
+    type: mailhog
+    hogfrom:
+      - appserver
+  appserver:
+    scanner:
+      retry: 10
+      okCodes:
+        - 200
+        - 301
+        - 302
+    overrides:
+      volumes:
+        - ../../submodules/GatoGraphQL/webservers/_shared:/app/_shared-webserver
+        - ../../submodules/GatoGraphQL/webservers/_shared-prod:/app/_shared-webserver-prod
+        - ../_shared:/app/_shared-webserver-extensions
+  database:
+    portforward: true
+env_file:
+  - defaults.env
+  - defaults.local.env
